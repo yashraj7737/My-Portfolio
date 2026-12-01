@@ -1,214 +1,400 @@
+// ==========================================
+// PORTFOLIO PROJECTS
+// ==========================================
+
+// Add new projects inside this array.
+// Keep image files inside the images folder.
+
+const PROJECTS = [
+
+  {
+    title: "Calculator",
+    description: "A modern calculator built using HTML, CSS and JavaScript.",
+    image: "images/calculator.png",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    demoUrl: "https://verdant-lebkuchen-c8956d.netlify.app",
+    githubUrl: "https://github.com/yashraj7737/Calculator"
+  },
+
+  {
+    title: "Expense Tracker",
+    description: "A simple application to record daily expenses, calculate monthly totals and track remaining balance.",
+    image: "images/expense-tracker.png",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    demoUrl: "https://beamish-rolypoly-e158e4.netlify.app",
+    githubUrl: "https://github.com/yashraj7737/Expense-Tracker"
+  },
+
+  {
+    title: "Bubble Shooter Game",
+    description: "An interactive 2D bubble shooter game with dynamic effects and bubble colour switching.",
+    image: "images/bubble-shooter.png",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    demoUrl: "https://transcendent-piroshki-e67f58.netlify.app",
+    githubUrl: "https://github.com/yashraj7737/Bubble-Shooter"
+  },
+
+  {
+    title: "Bakery Management",
+    description: "A bakery management application for handling customer orders and available menu items.",
+    image: "images/bakery.png",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    demoUrl: "https://beamish-rolypoly-e158e4.netlify.app",
+    githubUrl: "https://github.com/yashraj7737/Bakery-House"
+  },
+
+  {
+    title: "ID Card Generator",
+    description: "A responsive ID card generator with front and back details and QR code functionality.",
+    image: "images/id-card.png",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    demoUrl: "https://meek-kataifi-d20999.netlify.app",
+    githubUrl: "https://github.com/yashraj7737/ID-card-generator"
+  },
+
+ 
+];
+
+
+// ==========================================
 // SELECT ELEMENTS
+// ==========================================
+
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 const themeToggle = document.getElementById("themeToggle");
-const addProjectBtn = document.getElementById("addProjectBtn");
 const projectsGrid = document.getElementById("projectsGrid");
 const year = document.getElementById("year");
 
+
+// ==========================================
 // CURRENT YEAR
-year.textContent = new Date().getFullYear();
+// ==========================================
 
-
-// MOBILE NAVIGATION
-menuToggle.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("open");
-
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.textContent = isOpen ? "✕" : "☰";
-});
-
-// Close menu after clicking a link
-document.querySelectorAll(".nav-link").forEach(link => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.textContent = "☰";
-  });
-});
-
-
-// DARK / LIGHT MODE
-const savedTheme = localStorage.getItem("yashPortfolioTheme");
-
-if (savedTheme === "light") {
-  document.body.classList.add("light");
+if (year) {
+  year.textContent = new Date().getFullYear();
 }
 
-updateThemeButton();
 
-themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("light");
+// ==========================================
+// MOBILE NAVIGATION
+// ==========================================
 
-  const currentTheme = document.body.classList.contains("light")
-    ? "light"
-    : "dark";
+if (menuToggle && navLinks) {
 
-  localStorage.setItem("yashPortfolioTheme", currentTheme);
+  menuToggle.addEventListener("click", () => {
 
-  updateThemeButton();
-});
+    const isOpen = navLinks.classList.toggle("open");
+
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.textContent = isOpen ? "✕" : "☰";
+
+  });
+
+  document.querySelectorAll(".nav-link").forEach(link => {
+
+    link.addEventListener("click", () => {
+
+      navLinks.classList.remove("open");
+
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.textContent = "☰";
+
+    });
+
+  });
+
+}
+
+
+// ==========================================
+// DARK / LIGHT MODE
+// ==========================================
+
+const THEME_STORAGE_KEY = "yashPortfolioTheme";
+
 
 function updateThemeButton() {
-  themeToggle.textContent =
-    document.body.classList.contains("light") ? "☾" : "☀";
+
+  if (!themeToggle) return;
+
+  const isLight = document.body.classList.contains("light");
+
+  themeToggle.textContent = isLight ? "☾" : "☀";
 
   themeToggle.setAttribute(
     "aria-label",
-    document.body.classList.contains("light")
-      ? "Switch to dark theme"
-      : "Switch to light theme"
+    isLight ? "Switch to dark theme" : "Switch to light theme"
   );
+
 }
 
 
-// PROJECT MANAGER
-let projects = [];
+// Load saved theme
 
 try {
-  projects = JSON.parse(
-    localStorage.getItem("yashPortfolioProjects") || "[]"
-  );
 
-  if (!Array.isArray(projects)) {
-    projects = [];
+  if (localStorage.getItem(THEME_STORAGE_KEY) === "light") {
+    document.body.classList.add("light");
   }
-} catch {
-  projects = [];
+
+} catch (error) {
+  // Ignore browser storage restrictions.
 }
+
+
+updateThemeButton();
+
+
+// Change theme
+
+if (themeToggle) {
+
+  themeToggle.addEventListener("click", () => {
+
+    document.body.classList.toggle("light");
+
+    const currentTheme =
+      document.body.classList.contains("light")
+        ? "light"
+        : "dark";
+
+    try {
+
+      localStorage.setItem(
+        THEME_STORAGE_KEY,
+        currentTheme
+      );
+
+    } catch (error) {
+      // Theme still works for this visit.
+    }
+
+    updateThemeButton();
+
+  });
+
+}
+
+
+// ==========================================
+// PROJECT MANAGER
+// ==========================================
+
+
+// Check whether URL is valid
+
+function isValidWebUrl(value) {
+
+  if (!value || typeof value !== "string") {
+    return false;
+  }
+
+  try {
+
+    const url = new URL(value);
+
+    return (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    );
+
+  } catch {
+    return false;
+  }
+
+}
+
+
+// Create project link
+
+function createProjectLink(url, label, className) {
+
+  if (!isValidWebUrl(url)) {
+    return null;
+  }
+
+  const anchor = document.createElement("a");
+
+  anchor.href = url;
+  anchor.target = "_blank";
+  anchor.rel = "noopener noreferrer";
+  anchor.textContent = label;
+  anchor.className = className;
+
+  return anchor;
+
+}
+
+
+// ==========================================
+// DISPLAY PROJECTS
+// ==========================================
+
+function renderProjects() {
+
+  if (!projectsGrid) return;
+
+  projectsGrid.replaceChildren();
+
+
+  // No projects available
+
+  if (!Array.isArray(PROJECTS) || PROJECTS.length === 0) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "empty-projects";
+
+    empty.innerHTML = `
+      <div class="empty-icon">✧</div>
+      <h3>No projects added yet</h3>
+      <p>Add your first project inside the PROJECTS list in script.js.</p>
+    `;
+
+    projectsGrid.appendChild(empty);
+
+    return;
+
+  }
+
+
+  // Generate project cards
+
+  PROJECTS.forEach(project => {
+
+    if (!project || !project.title) return;
+
+    const card = document.createElement("article");
+
+    card.className = "project-card";
+
+
+    // PROJECT IMAGE
+
+    if (project.image) {
+
+      const image = document.createElement("img");
+
+      image.className = "project-image";
+      image.src = project.image;
+      image.alt = `${project.title} preview`;
+      image.loading = "lazy";
+
+      image.onerror = () => image.remove();
+
+      card.appendChild(image);
+
+    }
+
+
+    // PROJECT TITLE
+
+    const title = document.createElement("h3");
+
+    title.textContent = project.title;
+
+
+    // PROJECT DESCRIPTION
+
+    const description = document.createElement("p");
+
+    description.textContent =
+      project.description || "Project details coming soon.";
+
+    card.append(title, description);
+
+
+    // TECHNOLOGIES
+
+    if (
+      Array.isArray(project.technologies) &&
+      project.technologies.length
+    ) {
+
+      const techList = document.createElement("div");
+
+      techList.className = "project-tech";
+
+      project.technologies.forEach(technology => {
+
+        const tag = document.createElement("span");
+
+        tag.textContent = technology;
+
+        techList.appendChild(tag);
+
+      });
+
+      card.appendChild(techList);
+
+    }
+
+
+    // PROJECT LINKS
+
+    const links = document.createElement("div");
+
+    links.className = "project-links";
+
+
+    const demoLink = createProjectLink(
+      project.demoUrl,
+      "Live Demo ↗",
+      "demo-link"
+    );
+
+    const githubLink = createProjectLink(
+      project.githubUrl,
+      "GitHub ↗",
+      "github-link"
+    );
+
+
+    if (demoLink) {
+      links.appendChild(demoLink);
+    }
+
+    if (githubLink) {
+      links.appendChild(githubLink);
+    }
+
+
+    if (links.childElementCount > 0) {
+      card.appendChild(links);
+    }
+
+
+    // ADD CARD TO PROJECT GRID
+
+    projectsGrid.appendChild(card);
+
+  });
+
+}
+
+
+// RUN PROJECT DISPLAY
 
 renderProjects();
 
 
-// ADD NEW PROJECT
-addProjectBtn.addEventListener("click", () => {
-
-  const name = prompt("Enter project name:");
-
-  if (name === null || !name.trim()) {
-    return;
-  }
-
-  const description =
-    prompt("Enter a short project description:") ||
-    "Project description coming soon.";
-
-  const link =
-    prompt("Enter project URL (optional):") || "";
-
-  const newProject = {
-    id: Date.now(),
-    name: name.trim(),
-    description: description.trim(),
-    link: link.trim()
-  };
-
-  projects.push(newProject);
-
-  saveProjects();
-  renderProjects();
-});
-
-
-// SAVE PROJECTS
-function saveProjects() {
-  localStorage.setItem(
-    "yashPortfolioProjects",
-    JSON.stringify(projects)
-  );
-}
-
-
-// DISPLAY PROJECTS
-function renderProjects() {
-
-  projectsGrid.innerHTML = "";
-
-  if (projects.length === 0) {
-
-    projectsGrid.innerHTML = `
-      <div class="empty-projects">
-        <div class="empty-icon">✧</div>
-        <h3>No projects added yet</h3>
-        <p>Use the button above to add your first project.</p>
-      </div>
-    `;
-
-    return;
-  }
-
-  projects.forEach(project => {
-
-    const card = document.createElement("article");
-    card.className = "project-card";
-
-    // DELETE BUTTON
-    const remove = document.createElement("button");
-
-    remove.className = "delete-project";
-    remove.type = "button";
-    remove.textContent = "×";
-    remove.setAttribute("aria-label", `Delete ${project.name}`);
-
-    remove.addEventListener("click", () => {
-
-      if (confirm(`Delete "${project.name}"?`)) {
-
-        projects = projects.filter(
-          item => item.id !== project.id
-        );
-
-        saveProjects();
-        renderProjects();
-      }
-    });
-
-    // PROJECT TITLE
-    const title = document.createElement("h3");
-    title.textContent = project.name;
-
-    // PROJECT DESCRIPTION
-    const desc = document.createElement("p");
-    desc.textContent = project.description;
-
-    card.append(remove, title, desc);
-
-    // PROJECT LINK
-    if (project.link) {
-
-      try {
-        const url = new URL(project.link);
-
-        if (url.protocol === "http:" || url.protocol === "https:") {
-
-          const anchor = document.createElement("a");
-
-          anchor.href = url.href;
-          anchor.target = "_blank";
-          anchor.rel = "noopener noreferrer";
-          anchor.textContent = "View Project ↗";
-
-          card.append(anchor);
-        }
-
-      } catch {
-        // Invalid URL will not be displayed.
-      }
-    }
-
-    projectsGrid.append(card);
-  });
-}
-
-
+// ==========================================
 // ACTIVE NAVIGATION LINK
-const sections = document.querySelectorAll("main section[id]");
+// ==========================================
 
-const observer = new IntersectionObserver(entries => {
+const sections = document.querySelectorAll(
+  "main section[id]"
+);
 
-  entries.forEach(entry => {
 
-    if (entry.isIntersecting) {
+if ("IntersectionObserver" in window) {
+
+  const observer = new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+
+      if (!entry.isIntersecting) return;
 
       document.querySelectorAll(".nav-link").forEach(link => {
 
@@ -218,13 +404,20 @@ const observer = new IntersectionObserver(entries => {
         );
 
       });
-    }
+
+    });
+
+  }, {
+
+    rootMargin: "-35% 0px -55% 0px"
+
   });
 
-}, {
-  rootMargin: "-35% 0px -55% 0px"
-});
 
-sections.forEach(section => {
-  observer.observe(section);
-});
+  sections.forEach(section => {
+
+    observer.observe(section);
+
+  });
+
+}
